@@ -24,7 +24,7 @@ class StepResult(BaseModel):
     status: StepStatus
     output: str | None = None
     error: str | None = None
-    duration_ms: int
+    latency_ms: int
     cached: bool = False
 
 

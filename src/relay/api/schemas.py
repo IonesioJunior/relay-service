@@ -42,7 +42,7 @@ class StepResult(BaseModel):
     status: StepStatus
     output: str | None
     error: str | None
-    duration_ms: int
+    latency_ms: int
     cached: bool = False
 
     @classmethod
@@ -52,7 +52,7 @@ class StepResult(BaseModel):
             status=outcome.status,
             output=outcome.output,
             error=outcome.error,
-            duration_ms=outcome.duration_ms,
+            latency_ms=outcome.latency_ms,
             cached=outcome.cached,
         )
 

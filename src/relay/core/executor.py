@@ -24,7 +24,7 @@ class StepOutcome:
     status: StepStatus
     output: str | None = None
     error: str | None = None
-    duration_ms: int = 0
+    latency_ms: int = 0
     cached: bool = False
 
 
@@ -76,11 +76,11 @@ class Executor:
                 )
         except TimeoutError:
             error = f"timed out after {self._step_timeout_s}s"
-            return StepOutcome(step.id, StepStatus.FAILED, error=error, duration_ms=_ms(started))
+            return StepOutcome(step.id, StepStatus.FAILED, error=error, latency_ms=_ms(started))
         except ModelError as exc:
-            return StepOutcome(step.id, StepStatus.FAILED, error=str(exc), duration_ms=_ms(started))
+            return StepOutcome(step.id, StepStatus.FAILED, error=str(exc), latency_ms=_ms(started))
         cache.put(prompt, output)
-        return StepOutcome(step.id, StepStatus.SUCCEEDED, output=output, duration_ms=_ms(started))
+        return StepOutcome(step.id, StepStatus.SUCCEEDED, output=output, latency_ms=_ms(started))
 
 
 def _ms(started: float) -> int:
