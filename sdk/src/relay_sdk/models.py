@@ -25,6 +25,7 @@ class StepResult(BaseModel):
     output: str | None = None
     error: str | None = None
     duration_ms: int
+    cached: bool = False
 
 
 class Run(BaseModel):

@@ -103,3 +103,15 @@ async def test_step_is_skipped_when_condition_is_false(executor: Executor) -> No
 
     assert outcome.status is StepStatus.SKIPPED
     assert outcome.output is None
+
+
+async def test_repeated_prompt_is_served_from_cache(
+    executor: Executor, fake_model: FakeModelClient
+) -> None:
+    step = Step(id="faq", model="small", prompt="Answer: what are your opening hours?")
+
+    await executor.run([step])
+    (outcome,) = await executor.run([step])
+
+    assert outcome.cached
+    assert len(fake_model.calls) == 1

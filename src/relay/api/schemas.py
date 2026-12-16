@@ -43,6 +43,7 @@ class StepResult(BaseModel):
     output: str | None
     error: str | None
     duration_ms: int
+    cached: bool = False
 
     @classmethod
     def from_outcome(cls, outcome: StepOutcome) -> Self:
@@ -52,6 +53,7 @@ class StepResult(BaseModel):
             output=outcome.output,
             error=outcome.error,
             duration_ms=outcome.duration_ms,
+            cached=outcome.cached,
         )
 
 

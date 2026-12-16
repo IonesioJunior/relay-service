@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from relay.core import conditions
+from relay.core import cache, conditions
 from relay.core.pipeline import Step, plan, render
 from relay.models.client import ModelClient, ModelError
 
@@ -25,6 +25,7 @@ class StepOutcome:
     output: str | None = None
     error: str | None = None
     duration_ms: int = 0
+    cached: bool = False
 
 
 class Executor:
@@ -58,6 +59,10 @@ class Executor:
             return StepOutcome(step.id, StepStatus.SKIPPED)
 
         prompt = render(step.prompt, outputs)
+        cached = cache.get(prompt)
+        if cached:
+            return StepOutcome(step.id, StepStatus.SUCCEEDED, output=cached, cached=True)
+
         started = time.monotonic()
         try:
             # The timeout starts after a slot is free: time in the queue is not the
@@ -74,6 +79,7 @@ class Executor:
             return StepOutcome(step.id, StepStatus.FAILED, error=error, duration_ms=_ms(started))
         except ModelError as exc:
             return StepOutcome(step.id, StepStatus.FAILED, error=str(exc), duration_ms=_ms(started))
+        cache.put(prompt, output)
         return StepOutcome(step.id, StepStatus.SUCCEEDED, output=output, duration_ms=_ms(started))
 
 

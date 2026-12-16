@@ -1,8 +1,14 @@
 """Client for the model provider."""
 
+import logging
+import time
 from typing import Protocol
 
 import httpx
+
+logger = logging.getLogger(__name__)
+
+MAX_ATTEMPTS = 3
 
 
 class ModelError(Exception):
@@ -29,13 +35,17 @@ class HttpModelClient:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        try:
-            response = await self._http.post(
-                "/v1/completions",
-                json=payload,
-                headers={"Authorization": f"Bearer {self._api_key}"},
+        headers = {"Authorization": f"Bearer {self._api_key}"}
+        last_error: Exception | None = None
+        for attempt in range(MAX_ATTEMPTS):
+            logger.info(
+                "model call attempt=%d headers=%s payload=%s", attempt + 1, headers, payload
             )
-            response.raise_for_status()
-            return str(response.json()["text"])
-        except (httpx.HTTPError, KeyError, ValueError) as exc:
-            raise ModelError(f"model call failed: {exc}") from exc
+            try:
+                response = await self._http.post("/v1/completions", json=payload, headers=headers)
+                response.raise_for_status()
+                return str(response.json()["text"])
+            except Exception as exc:
+                last_error = exc
+                time.sleep(2**attempt)
+        raise ModelError(f"model call failed after {MAX_ATTEMPTS} attempts: {last_error}")
