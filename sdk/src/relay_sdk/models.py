@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-type StepStatus = Literal["succeeded", "failed", "upstream_failed"]
+type StepStatus = Literal["succeeded", "failed", "upstream_failed", "skipped"]
 
 
 class StepSpec(BaseModel):
@@ -14,6 +14,7 @@ class StepSpec(BaseModel):
     depends_on: list[str] = Field(default_factory=list)
     temperature: float = 0.0
     max_tokens: int = 512
+    when: str | None = None
 
 
 class StepResult(BaseModel):
@@ -23,7 +24,8 @@ class StepResult(BaseModel):
     status: StepStatus
     output: str | None = None
     error: str | None = None
-    duration_ms: int
+    latency_ms: int
+    cached: bool = False
 
 
 class Run(BaseModel):

@@ -21,6 +21,7 @@ class Step:
     depends_on: tuple[str, ...] = ()
     temperature: float = 0.0
     max_tokens: int = 512
+    when: str | None = None
 
 
 def referenced_steps(template: str) -> set[str]:

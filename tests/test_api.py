@@ -39,7 +39,8 @@ async def test_run_returns_one_result_for_each_step(http: httpx.AsyncClient) -> 
         "status": "succeeded",
         "output": "[small] Uppercase: [small] Title for: release notes",
         "error": None,
-        "duration_ms": payload["steps"][1]["duration_ms"],
+        "latency_ms": payload["steps"][1]["latency_ms"],
+        "cached": False,
     }
 
 

@@ -17,6 +17,7 @@ class StepSpec(BaseModel):
     depends_on: list[str] = Field(default_factory=list)
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     max_tokens: int = Field(default=512, gt=0, le=4096)
+    when: str | None = Field(default=None, max_length=500)
 
     def to_step(self) -> Step:
         return Step(
@@ -26,6 +27,7 @@ class StepSpec(BaseModel):
             depends_on=tuple(self.depends_on),
             temperature=self.temperature,
             max_tokens=self.max_tokens,
+            when=self.when,
         )
 
 
@@ -40,7 +42,8 @@ class StepResult(BaseModel):
     status: StepStatus
     output: str | None
     error: str | None
-    duration_ms: int
+    latency_ms: int
+    cached: bool = False
 
     @classmethod
     def from_outcome(cls, outcome: StepOutcome) -> Self:
@@ -49,7 +52,8 @@ class StepResult(BaseModel):
             status=outcome.status,
             output=outcome.output,
             error=outcome.error,
-            duration_ms=outcome.duration_ms,
+            latency_ms=outcome.latency_ms,
+            cached=outcome.cached,
         )
 
 

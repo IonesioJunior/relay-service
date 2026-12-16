@@ -29,7 +29,7 @@ async def test_sdk_reads_what_the_service_returns(executor: Executor) -> None:
     assert run.team_id == "search"
     assert run.step("rank").status == "succeeded"
     assert run.step("rank").output == "[large] Rank results for: [small] Expand query: red shoes"
-    assert run.step("rank").duration_ms >= 0
+    assert run.step("rank").latency_ms >= 0
 
 
 async def test_invalid_pipeline_raises_relay_error(executor: Executor) -> None:
