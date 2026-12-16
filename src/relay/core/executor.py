@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+from relay.core import conditions
 from relay.core.pipeline import Step, plan, render
 from relay.models.client import ModelClient, ModelError
 
@@ -14,6 +15,7 @@ class StepStatus(StrEnum):
     SUCCEEDED = "succeeded"
     FAILED = "failed"
     UPSTREAM_FAILED = "upstream_failed"
+    SKIPPED = "skipped"
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,13 +45,17 @@ class Executor:
             for task in tasks:
                 outcome = task.result()
                 outcomes[outcome.step_id] = outcome
-                if outcome.status is StepStatus.SUCCEEDED and outcome.output is not None:
-                    outputs[outcome.step_id] = outcome.output
+                # A skipped step is not a failure, so its dependents still run.
+                if outcome.status in (StepStatus.SUCCEEDED, StepStatus.SKIPPED):
+                    outputs[outcome.step_id] = str(outcome.output)
         return [outcomes[step.id] for step in steps]
 
     async def _run_step(self, step: Step, outputs: Mapping[str, str]) -> StepOutcome:
         if any(dep not in outputs for dep in step.depends_on):
             return StepOutcome(step.id, StepStatus.UPSTREAM_FAILED)
+
+        if step.when and not conditions.evaluate(step.when, dict(outputs)):
+            return StepOutcome(step.id, StepStatus.SKIPPED)
 
         prompt = render(step.prompt, outputs)
         started = time.monotonic()
